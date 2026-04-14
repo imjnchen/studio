@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JNChen — Manim 科學動畫製作</title>
+<meta name="description" content="精確、美觀的程式化科學解說動畫。為教育內容創作者與科技品牌量身打造。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --bg-deep: #ebe5d9;
+    --text: #2d2d2d;
+    --text-mid: #5a5a5a;
+    --accent: #e8a838;
+    --blue: #3a86c8;
+    --green: #4caf6e;
+    --red: #d45050;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(245, 240, 232, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(45, 45, 45, 0.06);
+    padding: 0.8rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-logo {
+    font-weight: 900; font-size: 1.15rem; letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-cta {
+    background: var(--text);
+    color: var(--bg);
+    padding: 0.45rem 1.3rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .nav-cta:hover { background: var(--blue); transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 600px 400px at 20% 30%, rgba(58,134,200,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 500px at 80% 70%, rgba(232,168,56,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    max-width: 700px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s forwards;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    position: relative;
+  }
+  .hero h1 em::after {
+    content: '';
+    position: absolute; left: 0; bottom: 2px;
+    width: 100%; height: 6px;
+    background: rgba(232, 168, 56, 0.25);
+    border-radius: 3px;
+  }
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--text-mid);
+    max-width: 520px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s forwards;
+  }
+  .hero-actions {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.65s forwards;
+  }
+  .btn-primary {
+    background: var(--text);
+    color: var(--bg);
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.25s;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--blue); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(58,134,200,0.18); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    border: 1.5px solid rgba(45,45,45,0.2);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.25s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 5rem 2rem; }
+  .section-inner { max-width: 1000px; margin: 0 auto; }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .section-desc {
+    color: var(--text-mid);
+    font-size: 1rem;
+    max-width: 560px;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ── DEMO REEL ── */
+  .demo { background: var(--bg-deep); }
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.5rem;
+  }
+  .demo-card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(45,45,45,0.06);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  .demo-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(45,45,45,0.1); }
+  .demo-card .video-wrap {
+    position: relative;
+    padding-top: 56.25%;
+  }
+  .demo-card iframe {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%; border: none;
+  }
+  .demo-card .card-body { padding: 1rem 1.2rem 1.2rem; }
+  .demo-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .demo-card p { font-size: 0.85rem; color: var(--text-mid); line-height: 1.6; }
+  .demo-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-right: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .tag-optics { background: rgba(58,134,200,0.12); color: var(--blue); }
+  .tag-acoustics { background: rgba(76,175,110,0.12); color: var(--green); }
+  .tag-color { background: rgba(232,168,56,0.12); color: #c08020; }
+
+  /* ── SERVICES ── */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .service-item {
+    padding: 1.8rem;
+    border: 1.5px solid rgba(45,45,45,0.08);
+    border-radius: var(--radius);
+    transition: border-color 0.3s;
+  }
+  .service-item:hover { border-color: var(--accent); }
+  .service-icon {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .service-item h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .service-item p { font-size: 0.88rem; color: var(--text-mid); }
+
+  /* ── PROCESS ── */
+  .process { background: var(--bg-deep); }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    counter-reset: step;
+  }
+  .step {
+    position: relative;
+    padding-left: 0;
+    text-align: center;
+  }
+  .step-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: rgba(58,134,200,0.15);
+    line-height: 1;
+    margin-bottom: 0.6rem;
+  }
+  .step h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .step p { font-size: 0.88rem; color: var(--text-mid); }
+
+  /* ── ABOUT ── */
+  .about-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .about-text p { margin-bottom: 1rem; font-size: 0.95rem; color: var(--text-mid); }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .stat {
+    padding: 1.2rem;
+    background: var(--bg-deep);
+    border-radius: var(--radius);
+  }
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--text-mid); }
+
+  /* ── CTA ── */
+  .cta-section {
+    text-align: center;
+    padding: 5rem 2rem;
+  }
+  .cta-section h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 900;
+    margin-bottom: 1rem;
+  }
+  .cta-section p {
+    color: var(--text-mid);
+    margin-bottom: 2rem;
+    max-width: 480px;
+    margin-left: auto; margin-right: auto;
+  }
+  .cta-email {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--blue);
+    text-decoration: none;
+    padding: 0.8rem 2rem;
+    border: 2px solid var(--blue);
+    border-radius: 8px;
+    display: inline-block;
+    transition: all 0.25s;
+  }
+  .cta-email:hover {
+    background: var(--blue);
+    color: var(--bg);
+    transform: translateY(-2px);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.8rem;
+    color: var(--text-mid);
+    border-top: 1px solid rgba(45,45,45,0.06);
+  }
+  footer a { color: var(--blue); text-decoration: none; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 0.6rem 1.2rem; }
+    section { padding: 3.5rem 1.2rem; }
+    .about-content { grid-template-columns: 1fr; gap: 2rem; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>▶</span> JNChen</div>
+  <a href="mailto:imjnchen@gmail.com" class="nav-cta">聯絡我</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Manim Science Animation</div>
+  <h1>用<em>精確動畫</em><br>讓知識被看見</h1>
+  <p class="hero-sub">為教育創作者與科技品牌打造程式化科學解說動畫。每一幀都精準，每一秒都有意義。</p>
+  <div class="hero-actions">
+    <a href="mailto:imjnchen@gmail.com" class="btn-primary">✉ 聊聊你的專案</a>
+    <a href="#demo" class="btn-secondary">看作品 ↓</a>
+  </div>
+</section>
+
+<!-- DEMO REEL -->
+<section class="demo" id="demo">
+  <div class="section-inner">
+    <div class="section-label">Demo Reel</div>
+    <h2 class="section-title">作品展示</h2>
+    <p class="section-desc">全部使用 Manim 程式化生成，確保科學精確度與視覺一致性。</p>
+    <div class="demo-grid">
+
+      <div class="demo-card">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/vwT0N7jjh88" title="望遠鏡原理" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="card-body">
+          <span class="demo-tag tag-optics">光學</span>
+          <h3>兩片玻璃就能看到月球坑洞？</h3>
+          <p>凸透鏡與凹透鏡的折射光路，從伽利略到克卜勒式望遠鏡。</p>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/WI1CQFSSLj8" title="螢幕RGB加法混色" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="card-body">
+          <span class="demo-tag tag-color">色彩科學</span>
+          <h3>你的螢幕沒有黃色的光</h3>
+          <p>RGB 加法混色原理，從子像素到人眼的視覺欺騙。</p>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/14KCiruSzX8" title="聲波的真面目" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="card-body">
+          <span class="demo-tag tag-acoustics">聲學</span>
+          <h3>聲音竟然能震碎玻璃？</h3>
+          <p>聲波的疏密結構與共振原理，用動畫拆解空氣分子的運動。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services">
+  <div class="section-inner">
+    <div class="section-label">Services</div>
+    <h2 class="section-title">我能幫你做什麼</h2>
+    <p class="section-desc">從腳本到成品一條龍，也接純動畫外包。</p>
+    <div class="services-grid">
+      <div class="service-item">
+        <div class="service-icon" style="background: rgba(58,134,200,0.1);">🔬</div>
+        <h3>科學原理動畫</h3>
+        <p>物理、光學、聲學、電學——把抽象概念變成直覺可懂的動態圖解。</p>
+      </div>
+      <div class="service-item">
+        <div class="service-icon" style="background: rgba(232,168,56,0.1);">⚙️</div>
+        <h3>產品技術解說</h3>
+        <p>為科技產品的核心技術製作精確動畫，取代難以理解的規格表。</p>
+      </div>
+      <div class="service-item">
+        <div class="service-icon" style="background: rgba(76,175,110,0.1);">📐</div>
+        <h3>教學課件動畫</h3>
+        <p>線上課程、教育平台適用。可搭配 AI 語音或你自己的配音。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="section-inner">
+    <div class="section-label">Process</div>
+    <h2 class="section-title">合作流程</h2>
+    <p class="section-desc">簡單三步，從想法到成品。</p>
+    <div class="process-steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>需求討論</h3>
+        <p>聊聊你想解釋什麼主題、目標觀眾、影片長度與風格偏好。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>分鏡確認</h3>
+        <p>我會產出場景分鏡表，你確認動畫流程與科學內容無誤再開工。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>交付成品</h3>
+        <p>4K 成品影片，含字幕檔。需要修改的地方免費調整一輪。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about">
+  <div class="section-inner">
+    <div class="section-label">About</div>
+    <h2 class="section-title">關於我</h2>
+    <div class="about-content">
+      <div class="about-text">
+        <p>我是 JNChen，本業 LCD 製程與新產品開發超過 25 年。對光學、聲學、顯示技術有第一手的產業知識，不只是查資料做動畫——我真的懂這些東西怎麼運作。</p>
+        <p>頻道「讓知識被看見」使用 Manim 程式化動畫引擎，確保每個角度、每條光線都物理正確。搭配 AI 語音生成的全自動產線，高效交付。</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat">
+          <div class="stat-num">25+</div>
+          <div class="stat-label">集動畫作品</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">25yr</div>
+          <div class="stat-label">產業經驗</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4K</div>
+          <div class="stat-label">交付解析度</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">AI</div>
+          <div class="stat-label">語音可選配</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>有想做的動畫？</h2>
+  <p>不管是一支 30 秒的產品解說，還是一整季的教學系列，都歡迎聊聊。</p>
+  <a href="mailto:imjnchen@gmail.com" class="cta-email">imjnchen@gmail.com</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 JNChen — 讓知識被看見 ｜ <a href="https://www.youtube.com/@JNChen" target="_blank">YouTube 頻道</a></p>
+</footer>
+
+</body>
+</html>
